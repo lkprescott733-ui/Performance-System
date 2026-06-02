@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Peptide OS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07080f;--s1:#0a0c18;--s2:#0e1020;--s3:#131628;
+  --br:#1c2038;--br2:#28304a;
+  --red:#dc2626;--blue:#1d4ed8;--white:#f0f4ff;
+  --red2:#ef4444;--blue2:#3b82f6;--dim:#5060a0;--dimmer:#303660;
+  --t:#e8eaf8;--t2:#6878b0;--t3:#323860;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--t);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 0 0,rgba(220,38,38,.05),transparent 60%),radial-gradient(ellipse 60% 60% at 100% 100%,rgba(29,78,216,.06),transparent 60%);pointer-events:none;z-index:0}
+
+/* NAV */
+#sb{position:fixed;left:0;top:0;width:224px;height:100vh;background:var(--s1);border-right:1px solid var(--br);z-index:500;display:flex;flex-direction:column;transition:transform .28s ease;will-change:transform}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--br);flex-shrink:0}
+.sb-logo h1{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;background:linear-gradient(90deg,var(--red),var(--white),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.sb-logo p{font-family:'DM Mono',monospace;font-size:8px;color:var(--t3);letter-spacing:3px;margin-top:3px;text-transform:uppercase}
+.sb-body{flex:1;overflow-y:auto;padding:8px;scrollbar-width:none}
+.sb-body::-webkit-scrollbar{display:none}
+.grp{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:var(--t3);padding:12px 8px 5px;font-weight:500}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:7px;cursor:pointer;color:var(--t2);font-size:11.5px;font-weight:500;border:1px solid transparent;margin-bottom:2px;transition:all .13s;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni:hover{background:var(--s3);color:var(--t)}
+.ni.on{background:rgba(220,38,38,.1);color:var(--red2);border-color:rgba(220,38,38,.2)}
+.ni .ic{font-size:12px;flex-shrink:0;opacity:.7}
+.ni.on .ic{opacity:1}
+.divl{height:1px;background:var(--br);margin:5px 0}
+
+/* TOPBAR */
+.main{margin-left:224px;min-height:100vh;position:relative;z-index:1;display:flex;flex-direction:column}
+.tb{background:rgba(7,8,15,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--br);padding:11px 20px;display:flex;align-items:center;gap:9px;position:sticky;top:0;z-index:200;flex-shrink:0}
+#mb{display:none;background:var(--s2);border:1px solid var(--br);color:var(--t2);padding:7px 10px;border-radius:7px;cursor:pointer;font-size:16px;flex-shrink:0;line-height:1;touch-action:manipulation}
+#bk{display:none;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--br);color:var(--t2);padding:6px 11px;border-radius:7px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.5px;transition:all .13s;flex-shrink:0;white-space:nowrap;touch-action:manipulation}
+#bk:hover,#bk:active{border-color:rgba(220,38,38,.4);color:var(--red2)}
+#bk.show{display:flex}
+.tb-t{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;color:var(--red2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tb-ruo{font-family:'DM Mono',monospace;font-size:8px;color:var(--t3);background:var(--s3);border:1px solid var(--br);padding:4px 9px;border-radius:20px;letter-spacing:1px;white-space:nowrap;flex-shrink:0}
+
+/* OVERLAY */
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:400;backdrop-filter:blur(3px)}
+#ov.on{display:block}
+
+/* CONTENT */
+.ct{padding:20px;flex:1;max-width:1000px;width:100%}
+
+/* PANELS */
+.pn{display:none}
+.pn.on{display:block;animation:fu .18s ease}
+@keyframes fu{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* TYPOGRAPHY */
+.ph{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,5vw,34px);letter-spacing:3px;line-height:1;margin-bottom:5px}
+.ps{font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);letter-spacing:1.5px;margin-bottom:20px;line-height:1.6}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:center;gap:11px;margin:20px 0 13px}
+.sh span{font-family:'DM Mono',monospace;font-size:8.5px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.sh::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--br),transparent)}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--br);border-radius:11px;padding:16px;margin-bottom:12px;transition:border-color .15s}
+.card:hover{border-color:var(--br2)}
+.c2{background:var(--s2);border:1px solid var(--br);border-radius:9px;padding:12px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;flex-wrap:wrap;gap:6px}
+.ct_{font-size:12px;font-weight:700;color:var(--t);display:flex;align-items:center;gap:7px}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:820px){.g3{grid-template-columns:1fr 1fr}}
+
+/* TAGS */
+.tag{font-family:'DM Mono',monospace;font-size:8px;font-weight:500;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.tr{background:rgba(220,38,38,.1);color:var(--red2);border:1px solid rgba(220,38,38,.22)}
+.tb_{background:rgba(29,78,216,.1);color:var(--blue2);border:1px solid rgba(29,78,216,.22)}
+.tw{background:rgba(240,244,255,.07);color:var(--white);border:1px solid rgba(240,244,255,.18)}
+.ty{background:rgba(234,179,8,.1);color:#facc15;border:1px solid rgba(234,179,8,.22)}
+
+/* ALERTS */
+.al{border-radius:9px;padding:11px 13px;font-size:11.5px;line-height:1.7;display:flex;gap:9px;margin-bottom:11px}
+.al i{flex-shrink:0;font-style:normal;font-size:13px;margin-top:1px}
+.ar{background:rgba(220,38,38,.07);border:1px solid rgba(220,38,38,.2);color:#fca5a5}
+.ab{background:rgba(29,78,216,.07);border:1px solid rgba(29,78,216,.2);color:#93c5fd}
+.ay{background:rgba(234,179,8,.07);border:1px solid rgba(234,179,8,.2);color:#fde68a}
+.ag{background:rgba(240,244,255,.04);border:1px solid rgba(240,244,255,.12);color:#cbd5f0}
+
+/* STEPS */
+.steps{list-style:none}
+.step{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--br)}
+.step:last-child{border-bottom:none}
+.sn{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;margin-top:1px}
+.snr{background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:var(--red2)}
+.snb{background:rgba(29,78,216,.1);border:1px solid rgba(29,78,216,.3);color:var(--blue2)}
+.snw{background:rgba(240,244,255,.06);border:1px solid rgba(240,244,255,.18);color:var(--white)}
+.sb_{flex:1;min-width:0}
+.stl{font-size:12.5px;font-weight:700;color:var(--t);margin-bottom:3px;line-height:1.3}
+.sdc{font-size:11.5px;color:var(--t2);line-height:1.75}
+.tip{margin-top:6px;font-size:11px;color:var(--blue2);background:rgba(29,78,216,.06);border-left:2px solid var(--blue2);padding:4px 9px;border-radius:0 4px 4px 0;line-height:1.6}
+.warn{margin-top:6px;font-size:11px;color:#fbbf24;background:rgba(234,179,8,.06);border-left:2px solid #fbbf24;padding:4px 9px;border-radius:0 4px 4px 0;line-height:1.6}
+.danger{margin-top:6px;font-size:11px;color:var(--red2);background:rgba(220,38,38,.06);border-left:2px solid var(--red2);padding:4px 9px;border-radius:0 4px 4px 0;line-height:1.6}
+
+/* TABLES */
+.tw_{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;border:1px solid var(--br)}
+.tbl{width:100%;border-collapse:collapse;font-size:11px;min-width:340px}
+.tbl th{background:var(--s3);padding:8px 12px;text-align:left;font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);border-bottom:1px solid var(--br);font-weight:500;white-space:nowrap}
+.tbl td{padding:8px 12px;border-bottom:1px solid var(--br);color:var(--t2)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.015)}
+.hr{color:var(--red2);font-weight:700;font-family:'DM Mono',monospace}
+.hb{color:var(--blue2);font-weight:700;font-family:'DM Mono',monospace}
+.hw{color:var(--white);font-weight:700;font-family:'DM Mono',monospace}
+
+/* DOSING TIERS */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+.tier{border-radius:9px;padding:13px;border:1px solid}
+.t-cons{background:rgba(29,78,216,.06);border-color:rgba(29,78,216,.22)}
+.t-norm{background:rgba(240,244,255,.04);border-color:rgba(240,244,255,.14)}
+.t-agg{background:rgba(220,38,38,.06);border-color:rgba(220,38,38,.22)}
+.tier-lbl{font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:8px}
+.t-cons .tier-lbl{color:var(--blue2)}
+.t-norm .tier-lbl{color:rgba(240,244,255,.5)}
+.t-agg .tier-lbl{color:var(--red2)}
+.tier-dose{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--t);margin-bottom:4px;line-height:1.2}
+.tier-freq{font-size:11px;color:var(--t2);margin-bottom:4px;line-height:1.5}
+.tier-time{font-size:10px;color:var(--t3);margin-bottom:6px;line-height:1.5}
+.tier-note{font-size:10px;color:var(--dim);line-height:1.5;border-top:1px solid var(--br);padding-top:6px;margin-top:2px}
+@media(max-width:520px){.tiers{grid-template-columns:1fr}}
+
+/* PEPTIDE PILLS */
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+.pp{padding:5px 12px;background:var(--s2);border:1px solid var(--br);border-radius:20px;color:var(--t2);font-size:10px;font-weight:600;cursor:pointer;transition:all .13s;font-family:'DM Mono',monospace;touch-action:manipulation}
+.pp:hover{border-color:var(--br2);color:var(--t)}
+.pp.on{background:rgba(220,38,38,.1);border-color:rgba(220,38,38,.3);color:var(--red2)}
+
+/* PEPTIDE DETAIL */
+.pd{display:none}
+.pd.on{display:block;animation:fu .16s ease}
+.hero{background:var(--s1);border:1px solid var(--br);border-radius:11px;padding:17px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--white) 50%,var(--blue))}
+.pname{font-family:'Bebas Neue',sans-serif;font-size:clamp(20px,4vw,26px);letter-spacing:2px;margin-bottom:2px}
+.paka{font-family:'DM Mono',monospace;font-size:8px;color:var(--t3);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase}
+.ptags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:11px}
+.pabout{font-size:11.5px;color:var(--t2);line-height:1.85;border-top:1px solid var(--br);padding-top:12px}
+
+/* INFO GRID */
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-bottom:11px}
+.ib{background:var(--s2);border:1px solid var(--br);border-radius:8px;padding:9px 11px}
+.ibl{font-family:'DM Mono',monospace;font-size:7.5px;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin-bottom:3px;font-weight:500}
+.ibv{font-size:11px;font-weight:700;color:var(--t);line-height:1.3}
+
+/* HIDE GRID */
+.hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
+.hc{background:var(--s2);border:1px solid var(--br);border-radius:9px;padding:12px}
+.hr_{font-family:'DM Mono',monospace;font-size:8px;color:var(--blue2);font-weight:600;letter-spacing:1px;margin-bottom:4px}
+.ht_{font-size:12px;font-weight:700;color:var(--t);margin-bottom:5px}
+.hd_{font-size:10.5px;color:var(--t2);line-height:1.65}
+
+/* CALC */
+.cw{background:var(--s1);border:1px solid var(--br);border-radius:11px;padding:18px;margin-bottom:12px}
+select{background:var(--s2);border:1px solid var(--br);border-radius:7px;color:var(--t);font-family:'DM Mono',monospace;font-size:11px;padding:9px 11px;outline:none;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;transition:border-color .13s}
+select:focus{border-color:rgba(220,38,38,.4)}
+select option{background:var(--s1)}
+.rbox{background:var(--s3);border:1px solid var(--br2);border-radius:9px;padding:14px}
+.rnum{font-family:'DM Mono',monospace;font-size:clamp(20px,4vw,26px);font-weight:500;background:linear-gradient(135deg,var(--red),var(--white),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:3px}
+.rlbl{font-size:10.5px;color:var(--t2);font-family:'DM Mono',monospace;letter-spacing:.8px}
+
+/* MOBILE */
+@media(max-width:768px){
+  #sb{transform:translateX(-100%)}
+  #sb.on{transform:translateX(0)}
+  .main{margin-left:0}
+  .ct{padding:13px}
+  #mb{display:flex}
+  .tb-ruo{display:none}
+  .ig{grid-template-columns:1fr 1fr}
+  .hg{grid-template-columns:1fr}
+  .hero{padding:13px}
+}
+@media(max-width:380px){
+  .ct{padding:10px}
+  .ig{grid-template-columns:1fr}
+  .tb{padding:9px 12px;gap:7px}
+}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--br2);border-radius:2px}
+</style>
+</head>
+<body>
+<div id="ov" onclick="closeSB()"></div>
+
+<nav id="sb">
+  <div class="sb-logo">
+    <h1>PEPTIDE OS</h1>
+    <p>Reference Guide · RUO</p>
+  </div>
+  <div class="sb-body">
+    <div class="grp">Guides</div>
+    <div class="ni on" id="n-home" onclick="go('home','Overview')"><span class="ic">⚡</span>Overview</div>
+    <div class="ni" id="n-order" onclick="go('order','Order Secretly')"><span class="ic">🔒</span>Order Secretly</div>
+    <div class="ni" id="n-store" onclick="go('store','Store Secretly')"><span class="ic">🫙</span>Store Secretly</div>
+    <div class="ni" id="n-inject" onclick="go('inject','How to Inject')"><span class="ic">💉</span>How to Inject</div>
+    <div class="ni" id="n-recon" onclick="go('recon','Reconstitution')"><span class="ic">🧪</span>Reconstitution</div>
+    <div class="divl"></div>
+    <div class="grp">Peptides</div>
+    <div class="ni" id="n-lib" onclick="go('lib','Peptide Library')"><span class="ic">🔬</span>All Peptides</div>
+    <div class="ni" id="n-calc" onclick="go('calc','Dosing Calculator')"><span class="ic">⚗️</span>Dosing Calc</div>
+    <div class="divl"></div>
+    <div class="grp">Quick Jump</div>
+    <div id="qj"></div>
+  </div>
+</nav>
+
+<div class="main">
+<div class="tb">
+  <button id="mb" onclick="toggleSB()">☰</button>
+  <button id="bk" onclick="goBack()">← BACK</button>
+  <div class="tb-t" id="tbt">OVERVIEW</div>
+  <div class="tb-ruo">Research Use Only</div>
+</div>
+
+<div class="ct">
+
+<!-- HOME -->
+<div class="pn on" id="pn-home">
+  <div class="ph" style="background:linear-gradient(90deg,var(--red),var(--white),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">PEPTIDE OS</div>
+  <div class="ps">Research Reference Guide · All compounds for research use only</div>
+  <div class="al ar"><i>⚠</i><div>All compounds are <strong>research use only</strong>. Not FDA-approved for human use. Always consult a licensed physician before use.</div></div>
+  <div class="sh"><span>What's Inside</span></div>
+  <div class="g2">
+    <div class="card" style="cursor:pointer" onclick="go('order','Order Secretly')"><div style="font-size:26px;margin-bottom:9px">🔒</div><div style="font-size:13px;font-weight:700;margin-bottom:5px">Order Secretly</div><div style="font-size:11px;color:var(--t2)">Prepaid Visa, private email, UPS Store mailbox — zero trail.</div></div>
+    <div class="card" style="cursor:pointer" onclick="go('store','Store Secretly')"><div style="font-size:26px;margin-bottom:9px">🫙</div><div style="font-size:13px;font-weight:700;margin-bottom:5px">Store Secretly</div><div style="font-size:11px;color:var(--t2)">Best fridge and freezer hiding spots. Lockbox system.</div></div>
+    <div class="card" style="cursor:pointer" onclick="go('inject','How to Inject')"><div style="font-size:26px;margin-bottom:9px">💉</div><div style="font-size:13px;font-weight:700;margin-bottom:5px">How to Inject</div><div style="font-size:11px;color:var(--t2)">19 baby steps from prep to disposal. Warning signs included.</div></div>
+    <div class="card" style="cursor:pointer" onclick="go('recon','Reconstitution')"><div style="font-size:26px;margin-bottom:9px">🧪</div><div style="font-size:13px;font-weight:700;margin-bottom:5px">Reconstitution</div><div style="font-size:11px;color:var(--t2)">Step by step for every peptide. Every vial size.</div></div>
+    <div class="card" style="cursor:pointer" onclick="go('lib','Peptide Library')"><div style="font-size:26px;margin-bottom:9px">🔬</div><div style="font-size:13px;font-weight:700;margin-bottom:5px">Peptide Library</div><div style="font-size:11px;color:var(--t2)">Every peptide — dosing tiers, cycles, BAC water math.</div></div>
+    <div class="card" style="cursor:pointer" onclick="go('calc','Dosing Calculator')"><div style="font-size:26px;margin-bottom:9px">⚗️</div><div style="font-size:13px;font-weight:700;margin-bottom:5px">Dosing Calculator</div><div style="font-size:11px;color:var(--t2)">Select peptide + vial size → exact BAC water + syringe units.</div></div>
+  </div>
+  <div class="sh"><span>Storage Quick Reference</span></div>
+  <div class="g3">
+    <div class="c2"><div style="font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin-bottom:7px">Powder (Unreconstituted)</div><div style="font-size:11px;color:var(--t2);line-height:2.1">Room temp: 3–6 months<br>Refrigerator: 12–18 months<br><span style="color:var(--red2)">Freezer: 2–5 years ✓</span></div></div>
+    <div class="c2"><div style="font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin-bottom:7px">Liquid (Reconstituted)</div><div style="font-size:11px;color:var(--t2);line-height:2.1">Room temp: Same day<br><span style="color:var(--red2)">Refrigerator: 28–30 days ✓</span><br>Freezer: Never — degrades</div></div>
+    <div class="c2"><div style="font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin-bottom:7px">Syringe</div><div style="font-size:11px;color:var(--t2);line-height:2.1">31 gauge needle<br>1/4 inch (6mm) length<br>0.3ml barrel recommended</div></div>
+  </div>
+</div>
+
+<!-- ORDER -->
+<div class="pn" id="pn-order">
+  <div class="ph" style="color:var(--blue2)">ORDER SECRETLY</div>
+  <div class="ps">Zero financial trail · Zero home delivery · Zero digital footprint</div>
+  <div class="al ab"><i>🔒</i><div>This guide ensures no one with access to your finances, mail, browser, or phone can trace any peptide purchases to you.</div></div>
+  <ul class="steps">
+    <li class="step"><div class="sn snb">1</div><div class="sb_"><div class="stl">Create a Dedicated Private Email</div><div class="sdc">Open Chrome in incognito mode — Ctrl+Shift+N on desktop, or tap the tab icon then Private on iPhone. Go to gmail.com and create a brand new account using a random string with zero connection to your real name, like xm9482rk@gmail.com. This email is only for peptide orders. Never log into it on a shared or public device.</div><div class="tip">All peptide research and ordering: incognito window only. No history saved, no autofill, no cookies.</div></div></li>
+    <li class="step"><div class="sn snb">2</div><div class="sb_"><div class="stl">Rent a UPS Store Mailbox</div><div class="sdc">Go mid-morning Tuesday or Wednesday — quietest times. Bring your driver's license and one other ID (debit card works). Bring $40 cash. Say: "Hi, I'd like to rent a mailbox please." Choose month-to-month, smallest size. Fill out PS Form 1583 — staff help you. Walk out with a real street address that looks normal on any package. Cost: $15–25/month.</div><div class="tip">Address format is "[Street] Suite [Box #]" — no UPS Store indication on any package exterior.</div></div></li>
+    <li class="step"><div class="sn snb">3</div><div class="sb_"><div class="stl">Get a Prepaid Visa Card — Pay Cash</div><div class="sdc">Go to Walgreens, CVS, or Walmart. Buy a Visa or Mastercard prepaid gift card at the register. Load $200–300 cash onto it. Pay the $4–6 activation fee in cash. Zero connection to any bank account, statement, or financial app anyone can view. Works identically to a credit card online.</div><div class="warn">Never use a regular card linked to any shared or visible account for peptide purchases.</div></div></li>
+    <li class="step"><div class="sn snb">4</div><div class="sb_"><div class="stl">Verify COAs Before Ordering</div><div class="sdc">Find your peptide on the vendor site. Locate the batch-specific COA. Go directly to the lab's verification website — for Simple Peptide use freedomdiagnosticstesting.com. Enter the batch or lot number. Confirm: purity is 98%+, lot number on the vial photo matches the COA exactly, and test date is recent. Do this before paying anything.</div><div class="tip">Batch-specific = that exact production run was tested. Generic COA from years ago means nothing for your current vial.</div></div></li>
+    <li class="step"><div class="sn snb">5</div><div class="sb_"><div class="stl">Place Your Order</div><div class="sdc">Add peptides, BAC water (30ml vial), insulin syringes (31 gauge, 1/4 inch, 0.3ml, box of 100), and alcohol swabs to cart. Enter your UPS Store address as shipping address. Pay with prepaid Visa. Use your private email. Screenshot the confirmation — save it only in that private inbox.</div></div></li>
+    <li class="step"><div class="sn snb">6</div><div class="sb_"><div class="stl">Track in Incognito and Pick Up</div><div class="sdc">Check all tracking through your private email in incognito only. Simple Peptide ships FedEx 2Day Air — delivery 2–3 business days after ship confirmation. When the package arrives you get an email notification. Go during quiet mid-morning hours. Bring photo ID and your mailbox key. Bring a backpack — nothing visible in your hands walking out.</div></div></li>
+    <li class="step"><div class="sn snb">7</div><div class="sb_"><div class="stl">Digital Cleanup</div><div class="sdc">Clear browser history if you accidentally used a non-incognito window. Delete any confirmation emails from your main inbox if any arrived there. On iPhone — Settings → Screen Time → Content & Privacy → set a passcode to lock any peptide apps.</div></div></li>
+  </ul>
+</div>
+
+<!-- STORE -->
+<div class="pn" id="pn-store">
+  <div class="ph" style="color:var(--white)">STORE SECRETLY</div>
+  <div class="ps">Fridge spots · Freezer spots · Lockbox system · Daily routine</div>
+  <div class="g2" style="margin-bottom:16px">
+    <div class="c2"><div style="font-size:12px;font-weight:700;margin-bottom:9px">❄️ Powder (Unreconstituted)</div><div style="font-size:11px;color:var(--t2);line-height:2.1">Room temp: 3–6 months<br>Refrigerator: 12–18 months<br><span style="color:var(--red2)">Freezer: 2–5 years ✓ Best</span></div></div>
+    <div class="c2"><div style="font-size:12px;font-weight:700;margin-bottom:9px">💧 Liquid (Reconstituted)</div><div style="font-size:11px;color:var(--t2);line-height:2.1">Room temp: Same day only<br><span style="color:var(--red2)">Refrigerator: 28–30 days ✓</span><br>Freezer: Never — degrades</div></div>
+  </div>
+  <div class="sh"><span>Fridge Hiding Spots — Ranked</span></div>
+  <div class="hg" style="margin-bottom:18px">
+    <div class="hc"><div class="hr_">🥇 BEST</div><div class="ht_">Baking Soda Box</div><div class="hd_">Open Arm & Hammer box. Cut small cradle inside. Vial sits inside. Replace in fridge corner. The single most ignored object in any shared fridge. Free. Invisible permanently.</div></div>
+    <div class="hc"><div class="hr_">🥈 SECOND</div><div class="ht_">Produce Drawer + Medicine Bottle</div><div class="hd_">Vial inside brown pharmacy bottle → inside food container → back corner of produce drawer. Three layers. Essentially undetectable.</div></div>
+    <div class="hc"><div class="hr_">🥉 THIRD</div><div class="ht_">Fake Condiment Jar</div><div class="hd_">Empty opaque mustard or mayo jar rinsed clean. Vial inside wrapped in cloth. Screwed shut. Door shelf with other condiments. Nobody opens someone else's condiment jar.</div></div>
+    <div class="hc"><div class="hr_">GREAT</div><div class="ht_">Empty Yogurt Cup</div><div class="hd_">Empty cup with foil lid pressed back. Vial inside. Looks like untouched yogurt with your name on it. Nobody opens someone else's yogurt.</div></div>
+    <div class="hc"><div class="hr_">GREAT</div><div class="ht_">Behind the OJ Carton</div><div class="hd_">Large OJ carton at back of a shelf. Vial in small sealed bag behind it. OJ never moves. Neither does your vial.</div></div>
+    <div class="hc"><div class="hr_">GREAT</div><div class="ht_">Personal Medicine Bag</div><div class="hd_">Small drawstring bag labeled "personal medication — do not touch." People universally respect this. Even pushy people will not open a labeled medication bag.</div></div>
+    <div class="hc"><div class="hr_">CLEVER</div><div class="ht_">Empty Cream Cheese Tub</div><div class="hd_">Rinsed clean. Foil back. Lid clicked shut. Your name on it. Sits on shelf. One of the most universally untouched containers in any shared fridge.</div></div>
+    <div class="hc"><div class="hr_">CLEVER</div><div class="ht_">Egg Carton</div><div class="hd_">Vial fits perfectly in an egg slot. Close carton. Write your name on it. Nobody checks someone else's egg carton.</div></div>
+    <div class="hc"><div class="hr_">STEALTH</div><div class="ht_">False Bottom Container</div><div class="hd_">Tall food container with actual food on top. Vial in sealed bag pressed to bottom under the food. Opens to food — vial invisible underneath.</div></div>
+    <div class="hc"><div class="hr_">STEALTH</div><div class="ht_">Pickle Jar</div><div class="hd_">Large pickle jar with actual pickles. Vial in waterproof bag dropped to bottom beneath brine. Nobody digs in the pickle jar.</div></div>
+  </div>
+  <div class="sh"><span>Freezer Hiding Spots — Ranked</span></div>
+  <div class="hg" style="margin-bottom:18px">
+    <div class="hc"><div class="hr_">🥇 BEST</div><div class="ht_">Frozen Food Box</div><div class="hd_">Empty frozen burrito or breakfast sandwich box. Open one end. Vials wrapped in cloth inside. Tape closed. Label facing out. Indistinguishable from real frozen food.</div></div>
+    <div class="hc"><div class="hr_">🥈 SECOND</div><div class="ht_">Ice Cream Container</div><div class="hd_">Large opaque tub. Vials in waterproof bag pressed against the side wall under ice cream. Nobody digs to the very bottom of someone else's ice cream.</div></div>
+    <div class="hc"><div class="hr_">GREAT</div><div class="ht_">Frozen Vegetable Bag</div><div class="hd_">Bag of frozen peas or corn. Vials in sealed waterproof bag inside among vegetables. Resealed with clip. Well insulated.</div></div>
+    <div class="hc"><div class="hr_">GREAT</div><div class="ht_">Labeled Freezer Bag</div><div class="hd_">Large ziplock labeled "[Your Name]'s meal prep — do not touch." Vials in smaller bag inside. Pushed to back of freezer behind everything.</div></div>
+    <div class="hc"><div class="hr_">CLEVER</div><div class="ht_">Empty Waffle Box</div><div class="hd_">Empty frozen waffle box taped shut. Vials inside wrapped in cloth. Sits in freezer door with other frozen breakfast items.</div></div>
+    <div class="hc"><div class="hr_">CLEVER</div><div class="ht_">Behind the Ice Maker</div><div class="hd_">Vials in waterproof bag pushed completely behind or underneath the ice maker or ice bin. Never disturbed.</div></div>
+  </div>
+  <div class="sh"><span>Supplies Storage — Syringes, Swabs, Spare Vials</span></div>
+  <ul class="steps">
+    <li class="step"><div class="sn snw">1</div><div class="sb_"><div class="stl">Buy a Combination Lockbox</div><div class="sdc">Search Amazon for "Amazon Basics small security lockbox combination lock" — around $25–30. Combination lock means no key to lose or be found. Fits vials, syringes, BAC water, swabs, and prepaid Visa card all in one place.</div></div></li>
+    <li class="step"><div class="sn snw">2</div><div class="sb_"><div class="stl">Shoebox Double Concealment</div><div class="sdc">Place the lockbox inside any old shoebox. Close the shoebox. Put it on the highest shelf in your closet behind other items. Three layers: closet → shoebox → combination-locked box. Someone would need to know to search your closet, find the shoebox, open it, and crack the combination.</div></div></li>
+    <li class="step"><div class="sn snw">3</div><div class="sb_"><div class="stl">Daily Routine — Under 8 Minutes</div><div class="sdc">1. Get shoebox from closet. 2. Unlock lockbox. 3. Take one fresh syringe and two swabs. 4. Get vial from fridge hiding spot. 5. Lock bathroom door. 6. Inject. 7. Return vial to fridge immediately. 8. Return capped used syringe to sharps container. 9. Return supplies to lockbox. 10. Lock. 11. Return shoebox to shelf.</div><div class="tip">Morning is the optimal time — naturally private, consistent, and no one questions morning bathroom time.</div></div></li>
+  </ul>
+</div>
+
+<!-- INJECT -->
+<div class="pn" id="pn-inject">
+  <div class="ph" style="color:var(--red2)">HOW TO INJECT</div>
+  <div class="ps">SubQ · Love handle · 19 complete steps · 31G · 1/4 inch · 0.3ml syringe</div>
+  <div class="al ab"><i>💉</i><div>31 gauge, 1/4 inch (6mm) insulin syringe with 0.3ml barrel. SubQ into love handle fat only. Alternate sides every day without exception.</div></div>
+  <ul class="steps">
+    <li class="step"><div class="sn snr">1</div><div class="sb_"><div class="stl">Lay Everything Out First</div><div class="sdc">Place on clean counter: reconstituted vial from fridge, one fresh sealed syringe, two sealed alcohol swabs, one tissue. Do not begin until every single item is in front of you.</div></div></li>
+    <li class="step"><div class="sn snr">2</div><div class="sb_"><div class="stl">Let Vial Reach Room Temperature</div><div class="sdc">Remove cold vial from fridge. Set phone timer for 5 minutes. Let it sit. Cold liquid injected directly from the fridge stings significantly more. Five minutes makes a real difference.</div></div></li>
+    <li class="step"><div class="sn snr">3</div><div class="sb_"><div class="stl">Wash Hands — Full 20 Seconds</div><div class="sdc">Warm water and soap. Cover every surface: palms, back of hands, between every finger, under nails, both wrists. Count 20 full seconds. Dry with clean paper towel.</div><div class="warn">Most commonly skipped. Most important. Do not abbreviate it.</div></div></li>
+    <li class="step"><div class="sn snr">4</div><div class="sb_"><div class="stl">Inspect the Vial Under Light</div><div class="sdc">Hold vial up to a light source. Liquid must be completely clear — like plain water. Zero cloudiness, zero color, zero floating particles. If anything looks off — discard and open a new vial.</div><div class="danger">Cloudiness = contamination. Color = degradation. Particles = contamination. Never inject a compromised vial.</div></div></li>
+    <li class="step"><div class="sn snr">5</div><div class="sb_"><div class="stl">Clean the Vial Rubber Top</div><div class="sdc">Open one alcohol swab. Wipe rubber top in one direction only — 3–4 passes, same direction. Never scrub back and forth. Wait 10–15 seconds for complete air drying. Do not blow on it.</div><div class="tip">Complete drying = alcohol evaporated = bacteria killed = safe to pierce.</div></div></li>
+    <li class="step"><div class="sn snr">6</div><div class="sb_"><div class="stl">Open Syringe — Zero Touch Rule</div><div class="sdc">Peel wrapper from needle end. Pull cap straight off. From this moment: needle touches NOTHING except the vial rubber top and your skin. If it touches anything else — throw it away and open a new syringe.</div><div class="danger">Contaminated needle = contaminated injection. Zero tolerance. Zero exceptions.</div></div></li>
+    <li class="step"><div class="sn snr">7</div><div class="sb_"><div class="stl">Draw Air Into Syringe</div><div class="sdc">Pull plunger back to draw air equal to your dose amount — 10 units for 250mcg, 20 units for 500mcg (using 6ml BAC water in a 15mg vial). This air equalizes pressure making drawing liquid much easier.</div></div></li>
+    <li class="step"><div class="sn snr">8</div><div class="sb_"><div class="stl">Flip Vial, Insert Needle, Draw Liquid</div><div class="sdc">Hold vial upside down. Push needle through rubber top center. Push plunger to inject air. Slowly pull plunger back — draw 2–3 extra units past your target dose.</div></div></li>
+    <li class="step"><div class="sn snr">9</div><div class="sb_"><div class="stl">Remove Air Bubbles</div><div class="sdc">Tap syringe barrel firmly with index finger — bubbles float toward the needle. Once collected, slowly push plunger back to exact dose mark. Bubbles exit into vial. Repeat if needed.</div></div></li>
+    <li class="step"><div class="sn snr">10</div><div class="sb_"><div class="stl">Remove Needle, Confirm Dose Mark</div><div class="sdc">Pull needle cleanly out of vial. Set vial right-side-up. Hold syringe needle-up. Confirm liquid sits exactly at your dose mark. You are ready.</div></div></li>
+    <li class="step"><div class="sn snr">11</div><div class="sb_"><div class="stl">Find Your Injection Site</div><div class="sdc">Love handle — soft fatty area on your side, above your hip bone, at least 2 inches from belly button. Alternate sides every day. Odd days = LEFT. Even days = RIGHT.</div></div></li>
+    <li class="step"><div class="sn snr">12</div><div class="sb_"><div class="stl">Clean the Injection Site</div><div class="sdc">Open second alcohol swab. Wipe chosen spot in one direction. Wait 10–15 seconds for complete drying. Injecting through wet alcohol stings significantly more. Full dryness required.</div></div></li>
+    <li class="step"><div class="sn snr">13</div><div class="sb_"><div class="stl">Pinch the Skin — Hold Firmly</div><div class="sdc">Using non-dominant hand, pinch skin and fat at injection site between thumb and index finger. Lift at least half an inch of tissue. Hold this pinch firmly until injection is completely finished. Pinching lifts fat away from muscle — you inject fat only.</div></div></li>
+    <li class="step"><div class="sn snr">14</div><div class="sb_"><div class="stl">Insert Needle — One Confident Motion</div><div class="sdc">Hold syringe like a dart in dominant hand. Needle goes in at 90 degrees — straight down into the pinch. One smooth, confident, continuous motion. Push the needle fully through the skin. Do not hesitate or slow down.</div><div class="tip">Quick and confident = less pain. Slow and hesitant = more pain. The anticipation is 10× worse than the actual insertion.</div></div></li>
+    <li class="step"><div class="sn snr">15</div><div class="sb_"><div class="stl">Push Plunger Slowly Over 5 Seconds</div><div class="sdc">Thumb on flat end of plunger. Push all the way down over 5 full seconds — count in your head. Slow and steady. You'll feel mild pressure or nothing at all.</div></div></li>
+    <li class="step"><div class="sn snr">16</div><div class="sb_"><div class="stl">Remove Needle and Apply Pressure</div><div class="sdc">Pull needle straight out at same angle. Release pinch. Immediately press tissue gently against site for 10–15 seconds. Press only — do not rub.</div></div></li>
+    <li class="step"><div class="sn snr">17</div><div class="sb_"><div class="stl">Cap Needle — One Hand Only</div><div class="sdc">Set cap open-end-up on counter. Using your syringe hand only — guide needle into cap. Never hold cap in other hand while recapping. Press cap on firmly against counter. Drop entire capped syringe into sharps container.</div><div class="danger">Never throw loose needles in trash. Sharps container only. Always.</div></div></li>
+    <li class="step"><div class="sn snr">18</div><div class="sb_"><div class="stl">Return Vial to Cold Storage Immediately</div><div class="sdc">Reconstituted vial back into fridge hiding spot right now — not in 10 minutes, now. Never leave reconstituted peptide at room temperature. Lock storage box. Return everything to its place.</div></div></li>
+    <li class="step"><div class="sn snr">19</div><div class="sb_"><div class="stl">Note Your Injection</div><div class="sdc">Write down or log: which peptide, dose amount, which side, date and time, any observations. Even a simple note in your phone Notes app. This data becomes invaluable over a full cycle.</div></div></li>
+  </ul>
+  <div class="sh"><span>Warning Signs</span></div>
+  <div class="al ar"><i>🚨</i><div><strong>Stop and call your doctor if:</strong> Site becomes hot, increasingly red or swollen over hours · Pus or discharge · Fever after injecting · Hives spreading from site · Difficulty breathing — call 911 · Cloudy or colored solution — never inject it</div></div>
+  <div class="al ag"><i>✓</i><div><strong>Normal and expected:</strong> Tiny red dot at entry · Small raised bump disappearing in 5–10 min · Mild pressure during injection · Occasional small bruise · Slight soreness for 1–2 hours</div></div>
+</div>
+
+<!-- RECON -->
+<div class="pn" id="pn-recon">
+  <div class="ph" style="color:var(--blue2)">RECONSTITUTION</div>
+  <div class="ps">Converting freeze-dried powder to injectable solution · Every peptide · Every vial size</div>
+  <div class="al ay"><i>⚠</i><div>Reconstitute ONE vial at a time. Refrigerate immediately. Use within 30 days. Never shake — swirl only. Always aim BAC water at the glass wall, never directly at the powder.</div></div>
+  <ul class="steps">
+    <li class="step"><div class="sn snb">1</div><div class="sb_"><div class="stl">Remove Vial and Allow Room Temperature Equilibration</div><div class="sdc">Take freeze-dried powder vial from freezer or fridge. Place on a clean flat surface. Wait minimum 5 minutes before adding any liquid. Injecting BAC water into a frozen vial causes temperature shock that breaks peptide bonds before you've used a single dose.</div><div class="danger">Never add BAC water to a frozen vial. The temperature differential causes irreversible peptide degradation immediately.</div></div></li>
+    <li class="step"><div class="sn snb">2</div><div class="sb_"><div class="stl">Wash Hands Thoroughly</div><div class="sdc">Soap, warm water, 20 full seconds, all surfaces. Dry with clean paper towel. Contamination during reconstitution contaminates every single dose in that vial for its entire 30-day life.</div></div></li>
+    <li class="step"><div class="sn snb">3</div><div class="sb_"><div class="stl">Inspect the Powder</div><div class="sdc">Look at the powder carefully. Must be white and fluffy — like a tiny cotton ball. Not acceptable: yellow, brown, clumped, or any color other than pure white.</div><div class="danger">Yellow or brown powder = already degraded. Injecting it means injecting broken molecules. Discard without exception.</div></div></li>
+    <li class="step"><div class="sn snb">4</div><div class="sb_"><div class="stl">Clean Both Rubber Tops With Separate Swabs</div><div class="sdc">Wipe BAC water vial rubber top with one swab — one direction, 3–4 passes. Air dry 10 seconds. Repeat with fresh swab on the peptide vial. Both must be completely dry before any needle piercing.</div></div></li>
+    <li class="step"><div class="sn snb">5</div><div class="sb_"><div class="stl">Draw the Correct BAC Water Amount</div><div class="sdc">Open fresh syringe. Draw air equal to BAC water volume needed. Pierce BAC water vial, inject air to equalize pressure, then draw your precise BAC water amount. For volumes over 1ml you'll need multiple syringe draws — count each carefully. See Dosing Calculator for exact amounts per peptide per vial size.</div><div class="tip">Dosing Calculator tab → select peptide + vial size → instant exact BAC water amount.</div></div></li>
+    <li class="step"><div class="sn snb">6</div><div class="sb_"><div class="stl">Inject BAC Water SLOWLY — Always Hit the Glass Wall</div><div class="sdc">Pierce peptide vial rubber top. Angle the needle so BAC water stream hits the INTERIOR GLASS WALL — never directly at the powder. Push plunger extremely slowly over 30–60 full seconds. Let it run down the wall and pool below the powder naturally.</div><div class="danger">Shooting BAC water directly at powder with force shears and destroys the peptide structure. Always target the glass wall. Always go slowly. No exceptions.</div></div></li>
+    <li class="step"><div class="sn snb">7</div><div class="sb_"><div class="stl">Gently Swirl — Never Shake</div><div class="sdc">Remove needle from vial. Hold vial between palms and roll gently back and forth. Or swirl slowly in circles. Continue until solution is completely clear. BPC-157 and KPV dissolve in 1–2 minutes. TB-500 can take 3–5 minutes — be patient.</div><div class="danger">Shaking breaks peptide bonds through mechanical force. You cannot see this damage. You would inject molecular fragments. Swirl only. Always.</div></div></li>
+    <li class="step"><div class="sn snb">8</div><div class="sb_"><div class="stl">Final Visual Inspection</div><div class="sdc">Hold vial up to light. Must be completely clear. No cloudiness, no color (exception: GHK-Cu may have very faint blue-green tint from copper — this is normal), no floating particles. Still cloudy after 5 minutes of swirling — do not use it.</div></div></li>
+    <li class="step"><div class="sn snb">9</div><div class="sb_"><div class="stl">Label the Vial Immediately</div><div class="sdc">Write on tape and stick to vial: peptide name, vial size in mg, BAC water added in ml, concentration in mcg/ml, date reconstituted. You will forget these details within days and misdosing is a real risk without a label.</div><div class="tip">Example: BPC-157 · 15mg · 6ml BAC · 2,500mcg/ml · [DATE]</div></div></li>
+    <li class="step"><div class="sn snb">10</div><div class="sb_"><div class="stl">Refrigerate Immediately — Set a 28-Day Reminder</div><div class="sdc">Place labeled vial in fridge hiding spot right now. Set a phone alarm for 28 days titled "Peptide expires in 2 days — reconstitute new vial." After 30 days discard and reconstitute a fresh vial from frozen supply even if liquid remains.</div><div class="warn">After 30 days, BAC water's antimicrobial properties weaken. Bacterial contamination risk becomes real in any remaining liquid.</div></div></li>
+  </ul>
+  <div class="sh"><span>Peptide-Specific Notes</span></div>
+  <div class="card" style="font-size:11.5px;color:var(--t2);line-height:1.9">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><span style="color:var(--red2);font-weight:700">BPC-157 & KPV:</span> Dissolves quickly in 1–2 min. Very stable once reconstituted.</div>
+      <div><span style="color:var(--blue2);font-weight:700">GHK-Cu:</span> Faint blue-green tint from copper is normal. Clear to pale blue-green is fine.</div>
+      <div><span style="color:var(--white);font-weight:700">TB-500:</span> Takes 3–5 min to dissolve. Warming vial between palms helps. Swirl only — never shake even if slow.</div>
+      <div><span style="color:#facc15;font-weight:700">CJC-1295:</span> Dissolves quickly. Repeated injection site irritation may indicate TFA residue — consider switching vendors.</div>
+      <div><span style="color:var(--red2);font-weight:700">Retatrutide & Sema:</span> Clear solution, standard swirl. High-value vials — store carefully and label precisely.</div>
+      <div><span style="color:var(--white);font-weight:700">Semax & Selank:</span> Intranasal only — no injection. Reconstitute into a nasal spray applicator bottle.</div>
+    </div>
+  </div>
+</div>
+
+<!-- LIBRARY -->
+<div class="pn" id="pn-lib">
+  <div class="ph" style="background:linear-gradient(90deg,var(--red),var(--white),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">PEPTIDE LIBRARY</div>
+  <div class="ps">Every peptide — description · dosing tiers · BAC water for all vial sizes · cycles</div>
+  <div class="pills" id="lib-pills"></div>
+  <div id="lib-detail"></div>
+</div>
+
+<!-- CALC -->
+<div class="pn" id="pn-calc">
+  <div class="ph" style="color:var(--blue2)">DOSING CALCULATOR</div>
+  <div class="ps">Select any peptide and vial size — get exact BAC water and syringe units instantly</div>
+  <div class="cw">
+    <div class="g2" style="margin-bottom:13px">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:7px">Peptide</div>
+        <select id="cp" onchange="calcUpdate()"></select>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:7px">Vial Size</div>
+        <select id="cs" onchange="calcUpdate()">
+          <option value="5">5mg</option>
+          <option value="10">10mg</option>
+          <option value="15" selected>15mg</option>
+          <option value="20">20mg</option>
+          <option value="30">30mg</option>
+          <option value="50">50mg</option>
+          <option value="100">100mg</option>
+        </select>
+      </div>
+    </div>
+    <div id="calc-out"></div>
+  </div>
+</div>
+
+</div><!-- /ct -->
+</div><!-- /main -->
+<script>
+// ═══════════════════════ DATA ═══════════════════════
+const PEP = {
+'BPC-157':{col:'var(--red2)',cls:'tr',freq:'Daily',dose:'250–500mcg/day',route:'SubQ injection',cycle:'8–12 weeks on, 4 weeks off',onset:'Subtle weeks 2–4, full benefit weeks 6–12',timing:'Morning consistently',about:'BPC-157 (Body Protection Compound-157) is derived from a protective protein found in gastric juice. The most widely researched repair peptide available. Accelerates healing of tendons, ligaments, muscles, and gut lining. Reduces systemic and local inflammation. Has documented neuroprotective and cardioprotective properties in animal research. Works both locally near injection sites and systemically throughout the body.',tags:['Repair','Anti-Inflammatory','Gut Health','Neuroprotection'],note:'Start at 250mcg/day for weeks 1–2. Increase to 500mcg/day weeks 3+ if tolerated. Running a full 8–12 week cycle gives the best tissue repair results.',tiers:{conservative:{dose:'200–250mcg',freq:'Once daily',timing:'Morning same time each day',notes:'Effective for first-time users. Still produces meaningful repair and anti-inflammatory effects at this range.'},normal:{dose:'400–500mcg',freq:'Once daily',timing:'Morning fasted',notes:'Standard community protocol. Optimal balance of efficacy and side effect profile for most users.'},aggressive:{dose:'600mcg–1mg',freq:'Once or twice daily',timing:'AM dose + optional PM dose split',notes:'High-end range. Some experienced users run this for severe injuries. Monitor closely for side effects.'}},bac:0.333},
+'GHK-Cu':{col:'var(--blue2)',cls:'tb_',freq:'3x/week Mon/Wed/Fri',dose:'1–2mg 3x/week',route:'SubQ injection or topical',cycle:'Can run continuously',onset:'Skin improvements 4–8 weeks topical, systemic 4–6 weeks injectable',timing:'Any time on scheduled days',about:'GHK-Cu is a naturally occurring copper-binding tripeptide found in human plasma. Stimulates collagen and elastin production, activates wound healing, reduces inflammation, and promotes hair follicle activity. For PIE marks and skin quality topical application is more effective than injectable for skin-specific goals.',tags:['Skin Quality','Hair Growth','Collagen','Wound Healing','Anti-Aging'],note:'1mg 3x/week injectable for systemic effects. For PIE marks apply topical GHK-Cu serum directly to face once or twice daily.',tiers:{conservative:{dose:'500mcg',freq:'2x/week Mon/Thu',timing:'Any time — consistent day matters more than time of day',notes:'Good skin and hair benefits with minimal systemic demand. Good entry protocol for new users.'},normal:{dose:'1mg',freq:'3x/week Mon/Wed/Fri',timing:'Morning or evening consistently',notes:'Standard protocol. Covers both systemic anti-aging and skin and hair benefits simultaneously.'},aggressive:{dose:'2mg',freq:'Daily or 5x/week',timing:'Morning',notes:'Higher collagen stimulation. Used by users focused on maximal anti-aging or post-injury skin repair.'}},bac:0.333},
+'TB-500':{col:'var(--white)',cls:'tw',freq:'2x/week Mon/Thu',dose:'2–2.5mg twice per week',route:'SubQ injection',cycle:'8–12 weeks on, 4 weeks off',onset:'Flexibility and soreness at 2–4 weeks, tissue repair builds over 8–12 weeks',timing:'Monday and Thursday spaced 3–4 days apart',about:'TB-500 is a synthetic version of Thymosin Beta-4. Works systemically throughout the entire body. Promotes tissue repair via actin upregulation, reduces inflammation, improves flexibility and range of motion. Stacks exceptionally well with BPC-157 for a comprehensive healing protocol.',tags:['Systemic Repair','Flexibility','Recovery','Anti-Inflammatory'],note:'2.5mg on Monday and Thursday. Optional 4-week loading phase at 2.5mg 3x/week then drop to 2x/week maintenance.',tiers:{conservative:{dose:'1–1.5mg',freq:'2x/week Mon/Thu',timing:'Any time of day',notes:'Lower dose still provides systemic tissue repair benefit. Good for those wanting gentle introduction.'},normal:{dose:'2–2.5mg',freq:'2x/week Mon/Thu',timing:'Morning or evening',notes:'Standard protocol. Optimal systemic coverage. Most common community dose. Best results stack with BPC-157.'},aggressive:{dose:'2.5–5mg',freq:'3x/week loading for 4 weeks then 2x/week',timing:'Morning preferred',notes:'Loading phase for acute or severe injuries. Drop to normal dosing after the first 4 weeks.'}},bac:0.333},
+'KPV':{col:'var(--red2)',cls:'tr',freq:'Daily',dose:'500mcg–1mg/day',route:'SubQ injection or oral capsule',cycle:'8–12 weeks on, 4 weeks off',onset:'Anti-inflammatory effects in 1–2 weeks',timing:'Once daily morning or evening — be consistent',about:'KPV is a tripeptide fragment of alpha-MSH. Has potent anti-inflammatory effects by specifically reducing NF-kB signaling — one of the primary molecular pathways driving chronic pain, gut inflammation, and skin inflammation. Complements BPC-157 by attacking inflammation through a different pathway simultaneously.',tags:['Anti-Inflammatory','Gut Health','Immune Modulation','Skin'],note:'Start at 500mcg/day. Can increase to 1mg/day if needed. Oral capsule form specifically targets gut-level inflammation if that is the primary goal.',tiers:{conservative:{dose:'250–500mcg',freq:'Once daily',timing:'Evening',notes:'Effective anti-inflammatory for most users. Good starting point to assess personal response.'},normal:{dose:'500mcg–1mg',freq:'Once daily',timing:'Morning or evening consistently',notes:'Standard therapeutic range. Covers both gut and systemic inflammation reduction.'},aggressive:{dose:'1–2mg',freq:'Once or twice daily',timing:'AM and PM split if twice daily',notes:'Used for significant gut inflammation or systemic inflammatory conditions. Rare to need this level.'}},bac:0.333},
+'CJC-1295':{col:'var(--blue2)',cls:'tb_',freq:'Daily no-DAC or 1-2x/week with DAC',dose:'100–300mcg/dose',route:'SubQ injection',cycle:'12–16 weeks on, 4–8 weeks off. Not recommended under age 25.',onset:'Improved sleep quality in 2–4 weeks, body composition at 8–16 weeks',timing:'Before bed — GH is naturally released during deep sleep',about:'CJC-1295 is a synthetic GHRH analogue. Stimulates the pituitary gland to release more growth hormone. Without DAC gives more natural pulsatile release. With DAC extends half-life for weekly dosing. Best combined with Ipamorelin for synergistic GH pulse.',tags:['GH Release','Anti-Aging','Body Composition','Recovery'],note:'Without DAC: 100mcg before bed 5x/week. With DAC: 1–2mg once or twice weekly. Always combine with Ipamorelin for synergy.',tiers:{conservative:{dose:'100mcg no-DAC',freq:'3–4x/week before bed',timing:'30–60 min before sleep',notes:'Gentle GH stimulation. Good for sleep quality and recovery without aggressive GH elevation.'},normal:{dose:'100–200mcg no-DAC or 1–2mg with DAC weekly',freq:'5x/week before bed or once weekly',timing:'Before bed always fasted',notes:'Standard protocol. Best results when stacked with 100mcg Ipamorelin at the same time.'},aggressive:{dose:'300mcg no-DAC',freq:'Daily',timing:'Before bed',notes:'High-end protocol. Adults with documented GH deficiency only. Monitor IGF-1 levels.'}},bac:0.333},
+'Ipamorelin':{col:'var(--white)',cls:'tw',freq:'2–3x daily',dose:'100–300mcg per dose',route:'SubQ injection',cycle:'12–16 weeks on, 4–8 weeks off. Not recommended under age 25.',onset:'Sleep quality improvement in 1–2 weeks, body composition at 8–16 weeks',timing:'3 doses per day: waking, midday or pre-workout, and before bed',about:'Ipamorelin is a selective GHRP that stimulates GH release with the cleanest side effect profile of any peptide in its class. Does not significantly raise cortisol or prolactin. Almost always combined with CJC-1295 for synergistic GH pulses much larger than either compound alone.',tags:['GH Release','Clean Profile','Recovery','Anti-Aging'],note:'100mcg per injection 2–3 times daily. Best results when combined with CJC-1295 no-DAC before bed. Take on empty stomach for maximum GH pulse.',tiers:{conservative:{dose:'100mcg',freq:'Once before bed',timing:'30–60 min before sleep fasted',notes:'Single evening dose for improved sleep and overnight recovery. Gentlest entry point.'},normal:{dose:'100mcg',freq:'2x/day morning and before bed',timing:'Both doses fasted minimum 2 hrs after eating',notes:'Standard two-pulse protocol. Stack with CJC-1295 no-DAC before bed for best synergy.'},aggressive:{dose:'200–300mcg',freq:'3x/day waking, midday, bedtime',timing:'All doses fasted',notes:'Maximum GH stimulation. Triple pulse protocol. For experienced users only.'}},bac:0.333},
+'Retatrutide':{col:'var(--red2)',cls:'tr',freq:'Once weekly',dose:'1mg–12mg weekly escalating',route:'SubQ injection',cycle:'Ongoing — weight regain occurs when stopped',onset:'Appetite reduction in 1–2 weeks, significant weight loss at 4–8 weeks',timing:'Same day each week consistently',about:'Retatrutide is a triple agonist targeting GLP-1, GIP, and glucagon receptors simultaneously. Phase 2 clinical trials showed up to 24% weight loss. The most powerful metabolic peptide in research in 2026. Not FDA approved.',tags:['Weight Loss','Triple Agonist','Metabolic','GLP-1','GIP','Glucagon'],note:'Start at 1mg/week. Increase by 1mg every 2–4 weeks. Maximum 12mg/week. Extremely slow escalation dramatically reduces nausea.',tiers:{conservative:{dose:'1–3mg',freq:'Once weekly',timing:'Same day each week morning',notes:'Meaningful appetite suppression and weight loss with minimal side effects. Good for first-time GLP-1 users.'},normal:{dose:'4–6mg',freq:'Once weekly',timing:'Same day each week',notes:'Standard effective range for significant weight loss. Most users find their sweet spot here.'},aggressive:{dose:'8–12mg',freq:'Once weekly',timing:'Same day each week',notes:'Maximum dose range. Highest weight loss potential. Escalate very slowly over 20+ weeks to reach this level.'}},bac:0.333},
+'Semaglutide':{col:'var(--red2)',cls:'tr',freq:'Once weekly',dose:'0.25mg–2.4mg weekly',route:'SubQ injection',cycle:'Ongoing — designed for sustained use',onset:'Appetite reduction within days. Significant weight loss at 8–16 weeks.',timing:'Same day each week',about:'Semaglutide is a GLP-1 receptor agonist FDA approved as Ozempic and Wegovy. The most extensively studied weight loss peptide with the largest Phase 3 human trial datasets.',tags:['Weight Loss','GLP-1','Metabolic','FDA-Approved Analogue'],note:'Start at 0.25mg/week for 4 weeks. Increase to 0.5mg then 1mg then 2.4mg maximum. Slow escalation prevents nausea.',tiers:{conservative:{dose:'0.25–0.5mg',freq:'Once weekly',timing:'Same day each week',notes:'Effective appetite reduction at low dose. Minimal side effects. Good for sensitive users.'},normal:{dose:'0.5–1mg',freq:'Once weekly',timing:'Same day each week',notes:'Standard therapeutic range for meaningful weight loss. Most users plateau around 1mg.'},aggressive:{dose:'1.7–2.4mg',freq:'Once weekly',timing:'Same day each week',notes:'Maximum approved dose for weight management. Significantly higher nausea risk. Escalate methodically over months.'}},bac:0.333},
+'Tirzepatide':{col:'var(--red2)',cls:'tr',freq:'Once weekly',dose:'2.5mg–15mg weekly',route:'SubQ injection',cycle:'Ongoing — sustained use for maintained results',onset:'Appetite reduction within 1 week. Weight loss at 4–8 weeks.',timing:'Same day each week',about:'Tirzepatide is a dual GLP-1 and GIP receptor agonist FDA approved as Mounjaro and Zepbound. Shows superior weight loss compared to semaglutide in head-to-head trials — approximately 20–22% body weight loss at maximum dose.',tags:['Weight Loss','Dual Agonist','GLP-1','GIP','FDA-Approved Analogue'],note:'Start at 2.5mg/week for 4 weeks. Increase by 2.5mg every 4 weeks. Maximum 15mg/week.',tiers:{conservative:{dose:'2.5–5mg',freq:'Once weekly',timing:'Same day each week',notes:'Starting range. Strong appetite reduction even at low doses. Good for GLP-1 naive users.'},normal:{dose:'5–10mg',freq:'Once weekly',timing:'Same day each week',notes:'Standard effective range. Most users achieve significant weight loss in this window.'},aggressive:{dose:'12.5–15mg',freq:'Once weekly',timing:'Same day each week',notes:'Maximum dose. Highest weight loss. More GI side effects. Escalate over 20+ weeks.'}},bac:0.333},
+'Melanotan 2':{col:'#facc15',cls:'ty',freq:'Daily loading then as needed',dose:'0.25mg loading → 0.5–1mg maintenance',route:'SubQ injection or nasal spray',cycle:'Loading 1–2 weeks then maintenance every 2–3 days',onset:'Tan development in 1–2 weeks with UV exposure',timing:'Evening — sleeping through nausea side effect reduces discomfort',about:'Melanotan 2 (MT2) is a synthetic alpha-MSH analogue. Stimulates melanocyte receptors to increase melanin production causing tanning. Also significantly increases libido. Notable side effect profile including nausea, facial flushing, and spontaneous erections.',tags:['Tanning','Libido','Appetite Suppression'],note:'Loading: 0.25mg daily for 1–2 weeks with UV exposure. Maintenance: 0.5–1mg every 2–3 days. UV exposure required for visible tanning.',tiers:{conservative:{dose:'0.1–0.25mg',freq:'Daily loading then every 3–4 days maintenance',timing:'Evening before sleep',notes:'Minimal nausea at this range. Slower tan development but much more comfortable experience.'},normal:{dose:'0.25–0.5mg',freq:'Daily loading 1–2 weeks then every 2–3 days',timing:'Evening',notes:'Standard protocol. Good tan with manageable nausea. Most community users operate here.'},aggressive:{dose:'0.5–1mg',freq:'Daily loading then every 1–2 days maintenance',timing:'Evening',notes:'Fast and deep tan. Significant nausea risk. Eat a small meal before dosing to buffer stomach.'}},bac:0.333},
+'Melanotan 1':{col:'#facc15',cls:'ty',freq:'Loading then maintenance',dose:'1mg loading doses',route:'SubQ injection',cycle:'Loading 1–2 weeks then maintenance as needed',onset:'Tan development in 1–2 weeks with UV exposure',timing:'Evening preferred',about:'Melanotan 1 (MT1 / Afamelanotide) is the linear longer-chain version of MT2. FDA approved as Scenesse. Causes tanning without MT2 libido effects. Significantly better side effect profile — less nausea and no spontaneous erection side effect.',tags:['Tanning','Better Tolerated','Skin Photoprotection','FDA-Approved'],note:'Much better tolerated than MT2. No spontaneous erection side effect. More linear tanning. 1mg loading doses with UV exposure.',tiers:{conservative:{dose:'0.5mg',freq:'Daily loading then every 3 days',timing:'Evening',notes:'Very well tolerated. Mild gradual tan. Best for pale or sensitive skin types.'},normal:{dose:'1mg',freq:'Daily loading 10–14 days then every 2–3 days',timing:'Evening',notes:'Standard protocol as used in FDA trials. Good tan with excellent tolerability vs MT2.'},aggressive:{dose:'1.5–2mg',freq:'Daily loading then every other day',timing:'Evening',notes:'Faster tan development. Still much better tolerated than equivalent MT2 doses.'}},bac:0.333},
+'GLOW':{col:'var(--blue2)',cls:'tb_',freq:'Daily or 3x/week',dose:'Per vendor blend ratio',route:'SubQ injection',cycle:'Can run continuously',onset:'Skin and hair improvements at 4–8 weeks',timing:'Consistent timing daily',about:'GLOW is a pre-made blend of GHK-Cu and BPC-157 in a single vial. Designed for skin quality, tissue repair, hair growth, and anti-aging. Sold by Simple Peptide and several other vendors.',tags:['Skin','Hair','Repair','Collagen','Blend'],note:'Check vendor COA for exact per-peptide ratios. Dosing follows the lower-dosed component in the blend.',tiers:{conservative:{dose:'0.5ml per injection per COA',freq:'3x/week',timing:'Morning',notes:'Gentle introduction to the blend. Good skin and hair benefits without heavy systemic load.'},normal:{dose:'1ml per injection per COA',freq:'Daily or 5x/week',timing:'Morning consistently',notes:'Full therapeutic range for both GHK-Cu and BPC-157 benefits simultaneously.'},aggressive:{dose:'Per max COA dose',freq:'Daily',timing:'Morning',notes:'Maximize both compounds in the blend. Check COA carefully for per-peptide content.'}},bac:0.333},
+'KLOW':{col:'var(--red2)',cls:'tr',freq:'Daily or every other day',dose:'Per vendor blend',route:'SubQ injection',cycle:'8–12 weeks on, 4 weeks off',onset:'Anti-inflammatory weeks 1–2, tissue repair weeks 4–8, skin weeks 6–10',timing:'Morning or evening consistently',about:'KLOW is a quad-blend of GHK-Cu, BPC-157, TB-500, and KPV in one vial. Covers skin quality, tissue repair, systemic healing, and anti-inflammation in a single injection. Sold by Simple Peptide, Eternal Peptides, and Ascension Peptides.',tags:['Complete Healing Stack','Skin','Repair','Systemic','Blend'],note:'Check vendor COA for exact per-peptide amounts. Simppest way to run all four healing peptides simultaneously.',tiers:{conservative:{dose:'0.5ml per COA',freq:'Every other day',timing:'Morning',notes:'All four compounds at half-dose. Good entry point for beginners stacking all four compounds.'},normal:{dose:'1ml per COA',freq:'Daily',timing:'Morning or evening consistently',notes:'Standard one-vial-per-day protocol. All four compounds at therapeutic levels simultaneously.'},aggressive:{dose:'1.5–2ml per COA if supported',freq:'Daily',timing:'Morning',notes:'Higher dose of all four compounds. Confirm COA concentrations before exceeding 1ml.'}},bac:0.333},
+'Semax':{col:'var(--white)',cls:'tw',freq:'Daily or 5x/week',dose:'200–900mcg/day intranasal',route:'Nasal spray ONLY — no injection',cycle:'4–8 weeks on, 2–4 weeks off',onset:'Cognitive effects in 1–3 days',timing:'Morning or early afternoon — avoid evening, can cause wakefulness',about:'Semax is a synthetic ACTH analogue developed in Russia and approved there as a pharmaceutical. Significantly increases BDNF, enhances focus and working memory, reduces anxiety, and has neuroprotective properties. Intranasal spray only.',tags:['Cognitive Enhancement','BDNF','Focus','Memory','Neuroprotection'],note:'200mcg per nostril once daily to start. Can increase to 600–900mcg daily. Intranasal spray applicator required.',tiers:{conservative:{dose:'200mcg — 100mcg per nostril',freq:'Once daily morning',timing:'On waking',notes:'Noticeable cognitive enhancement for most users even at this low dose. Good starting point.'},normal:{dose:'400–600mcg',freq:'Once or twice daily',timing:'Morning and midday if twice daily',notes:'Standard protocol. Strong BDNF elevation and cognitive enhancement. Split dosing improves duration.'},aggressive:{dose:'600–900mcg',freq:'2x daily',timing:'Morning and early afternoon only',notes:'Maximum cognitive effect. Risk of overstimulation in some users. Monitor for anxiety or restlessness.'}},bac:5,intranasal:true},
+'Selank':{col:'var(--white)',cls:'tw',freq:'Daily or 5x/week',dose:'250–500mcg/day intranasal',route:'Nasal spray ONLY — no injection',cycle:'4–8 weeks on, 2–4 weeks off',onset:'Anxiety reduction in 1–3 days',timing:'Morning or when anxiety is anticipated',about:'Selank is a synthetic tuftsin analogue with anxiolytic, nootropic, and immunomodulatory effects. Increases serotonin and dopamine while reducing cortisol. Often stacked with Semax for balanced cognitive enhancement and anxiety reduction.',tags:['Anxiety Reduction','Mood','Adaptogen','Cognitive','Immunomodulation'],note:'250mcg per nostril to start. Increase to 500mcg if needed. Often used situationally during high-stress periods.',tiers:{conservative:{dose:'250mcg — 125mcg per nostril',freq:'Once daily or as needed for anxiety',timing:'Morning or before stressful events',notes:'Gentle anxiolytic. Situational use is effective at this level for most users.'},normal:{dose:'500mcg',freq:'Once or twice daily',timing:'Morning and afternoon if twice daily',notes:'Standard dose. Meaningful anxiety reduction and mood improvement throughout the day.'},aggressive:{dose:'750mcg–1mg',freq:'2x daily',timing:'Morning and midday',notes:'High end for significant anxiety. Stack with Semax for comprehensive neuromodulation.'}},bac:5,intranasal:true},
+'NAD+':{col:'#facc15',cls:'ty',freq:'Daily or every other day',dose:'50–500mg/dose',route:'SubQ injection, IV, sublingual, or oral',cycle:'Can run continuously',onset:'Energy and cognitive clarity in 1–2 weeks',timing:'Morning — can cause wakefulness if dosed late',about:'NAD+ is a coenzyme critical for cellular energy production, DNA repair, and longevity signaling. Levels decline significantly with age. SubQ injection is the most practical home-use route. IV infusion provides highest bioavailability.',tags:['Anti-Aging','Energy','DNA Repair','Longevity','Cellular Health'],note:'SubQ: 25–50mg/day to start, increase gradually. IV: 250–1000mg per session over 1–4 hours at a clinic.',tiers:{conservative:{dose:'25–50mg SubQ',freq:'Daily or every other day',timing:'Morning',notes:'Meaningful cellular energy boost and NAD+ repletion. Best starting point for home use.'},normal:{dose:'100–250mg SubQ or 250–500mg IV',freq:'Daily SubQ or weekly IV',timing:'Morning SubQ, clinic schedule for IV',notes:'Standard range. Noticeable energy, cognitive, and recovery improvements.'},aggressive:{dose:'500mg–1g IV',freq:'Weekly IV sessions at clinic',timing:'Clinic-scheduled morning sessions',notes:'Maximum NAD+ repletion. IV only at this level. Flushing and nausea common during infusion.'}},bac:0.333},
+'Epithalon':{col:'var(--white)',cls:'tw',freq:'Daily during cycle',dose:'5–10mg/day',route:'SubQ injection or intranasal',cycle:'10–20 day cycle 1–2 times per year',onset:'Sleep improvements often within first cycle',timing:'Before bed',about:'Epithalon is a synthetic tetrapeptide from the pineal gland. Stimulates telomerase production — the enzyme maintaining telomere length. Extensively studied for anti-aging, immune modulation, and cancer prevention.',tags:['Longevity','Telomerase','Anti-Aging','Sleep','Immune Modulation'],note:'5–10mg daily for 10–20 consecutive days. Repeat 1–2 times per year.',tiers:{conservative:{dose:'5mg',freq:'Daily for 10 days once per year',timing:'Before bed',notes:'Single short annual cycle. Meaningful telomere and sleep benefits from even one cycle per year.'},normal:{dose:'5–10mg',freq:'Daily for 14–20 days twice per year',timing:'Before bed',notes:'Standard longevity protocol. Two cycles per year maintains benefit between cycles.'},aggressive:{dose:'10mg',freq:'Daily for 20 days 2–3 times per year',timing:'Before bed',notes:'Maximum telomerase stimulation. Three cycles per year for active anti-aging optimization.'}},bac:0.333},
+'Thymosin Alpha-1':{col:'var(--blue2)',cls:'tb_',freq:'2x/week',dose:'1.6mg twice per week',route:'SubQ injection',cycle:'4–12 weeks for immune support',onset:'Immune function improvements in 2–4 weeks',timing:'Any two consistent days per week',about:'Thymosin Alpha-1 (TA1) is a naturally occurring thymic peptide that modulates and enhances immune function. Used clinically in over 35 countries for treating hepatitis and various cancers. One of the most evidence-backed immune peptides with extensive human clinical data.',tags:['Immune Enhancement','Anti-Viral','Cancer Support','Thymic'],note:'1.6mg SubQ twice per week. Clinical pharmaceutical dose based on peer-reviewed research.',tiers:{conservative:{dose:'0.8–1mg',freq:'Once weekly',timing:'Morning',notes:'Moderate immune modulation. Good for general immune support during high-illness periods.'},normal:{dose:'1.6mg',freq:'2x/week Mon/Thu',timing:'Morning',notes:'Clinical pharmaceutical dose. Standard protocol from peer-reviewed research. Optimal for immune conditions.'},aggressive:{dose:'1.6mg',freq:'Daily for 2–4 week acute phase then 2x/week maintenance',timing:'Morning',notes:'Intensive loading phase followed by maintenance. For acute immune conditions.'}},bac:0.333},
+'PT-141':{col:'var(--red2)',cls:'tr',freq:'As needed 45–60 min before',dose:'0.5–2mg per dose',route:'SubQ injection or nasal spray',cycle:'As needed — not for daily use',onset:'30–60 minutes onset lasting 4–8 hours',timing:'45–60 minutes before desired effect',about:'PT-141 (Bremelanotide) is FDA approved as Vyleesi for female sexual dysfunction. Works via brain melanocortin receptors. Effective for both men and women.',tags:['Sexual Function','FDA-Approved','Male and Female','Brain-Based'],note:'Start at 0.5mg. Increase to 1mg or 2mg maximum. Lower starting dose dramatically reduces nausea.',tiers:{conservative:{dose:'0.5mg',freq:'As needed max 1x per 24 hrs',timing:'45 min before',notes:'Minimal nausea at this level. Effective for many users. Best starting dose to assess response.'},normal:{dose:'1mg',freq:'As needed max 1x per 24 hrs',timing:'45–60 min before',notes:'Standard effective dose. Good response with manageable side effects for most users.'},aggressive:{dose:'1.5–2mg',freq:'As needed max 1x per 24 hrs',timing:'60 min before',notes:'Maximum dose. Strongest effect but highest nausea risk. Eat 30 min before dosing to buffer.'}},bac:0.333},
+'AOD-9604':{col:'var(--red2)',cls:'tr',freq:'Daily',dose:'300–500mcg/day',route:'SubQ injection',cycle:'12–16 weeks',onset:'Fat loss at 4–8 weeks with caloric deficit',timing:'Before breakfast or before sleep fasted',about:'AOD-9604 is a synthetic HGH fragment targeting fat metabolism. Stimulates fat breakdown without the growth-promoting or insulin-desensitizing effects of full HGH. Additional benefits for cartilage repair.',tags:['Fat Loss','Metabolic','HGH Fragment','Cartilage Repair'],note:'300–500mcg SubQ daily. Best results alongside a caloric deficit.',tiers:{conservative:{dose:'200–300mcg',freq:'Once daily',timing:'Fasted morning or before sleep',notes:'Good fat metabolism activation without aggressive GH-axis engagement.'},normal:{dose:'300–500mcg',freq:'Once daily',timing:'Fasted morning or pre-sleep',notes:'Standard community dose range. Best fat loss results combined with caloric deficit.'},aggressive:{dose:'500–1000mcg',freq:'Once or twice daily split',timing:'Fasted AM and PM',notes:'Higher dose for stubborn fat loss. Split AM/PM doses if going above 500mcg daily.'}},bac:0.333},
+'MOTS-c':{col:'var(--red2)',cls:'tr',freq:'2–3x/week',dose:'5–10mg per dose',route:'SubQ injection',cycle:'8–12 weeks on, 4 weeks off',onset:'Metabolic and performance changes at 3–6 weeks',timing:'Before physical activity',about:'MOTS-c is a mitochondria-derived peptide encoded in the mitochondrial genome. Acts as a metabolic signal improving insulin sensitivity, energy metabolism, and exercise performance. One of the most exciting peptides in longevity research.',tags:['Longevity','Mitochondrial','Metabolic','Exercise Performance'],note:'5–10mg SubQ 2–3 times weekly. Growing evidence base with positive community reports.',tiers:{conservative:{dose:'5mg',freq:'2x/week',timing:'Before workout or morning',notes:'Good metabolic and energy benefits. Effective entry dose.'},normal:{dose:'10mg',freq:'3x/week',timing:'Before workout or morning',notes:'Standard protocol from community experience. Most users find this dose effective for metabolic goals.'},aggressive:{dose:'10mg',freq:'Daily',timing:'Morning or pre-workout',notes:'Daily use for maximum metabolic optimization. Limited long-term daily data.'}},bac:0.333},
+'Sermorelin':{col:'var(--blue2)',cls:'tb_',freq:'Daily 5x/week',dose:'200–500mcg before bed',route:'SubQ injection',cycle:'12–24 weeks',onset:'Sleep quality and energy in 2–4 weeks, body composition at 8–16 weeks',timing:'Before bed on empty stomach',about:'Sermorelin is a synthetic GHRH — the biologically active 29-amino acid N-terminal fragment. FDA approved historically for pediatric GH deficiency. The most physiological GHRH analogue.',tags:['GH Release','Anti-Aging','Physiological','Sleep Quality'],note:'200–500mcg before bed 5x/week. More physiological than CJC-1295 with DAC but requires daily dosing.',tiers:{conservative:{dose:'200mcg',freq:'5x/week before bed',timing:'30–60 min before sleep fasted',notes:'Gentle GH stimulation. Improved sleep quality and recovery. Best starting dose.'},normal:{dose:'300–400mcg',freq:'5x/week before bed',timing:'30–60 min before sleep fasted',notes:'Standard anti-aging dose. Good GH elevation with physiological pulsatile release.'},aggressive:{dose:'500mcg',freq:'Daily',timing:'Before sleep fasted',notes:'Maximum dose. Daily instead of 5x/week. Used in active anti-aging clinic protocols.'}},bac:0.333},
+'Tesamorelin':{col:'var(--blue2)',cls:'tb_',freq:'Daily',dose:'1–2mg daily',route:'SubQ injection',cycle:'6–12 months in clinical use',onset:'Visceral fat reduction visible at 6–12 weeks',timing:'Before bed or morning consistently',about:'Tesamorelin is a stabilized GHRH analogue FDA approved for HIV-associated lipodystrophy. The only GHRH peptide with FDA approval. Also studied for cognitive function and liver fat reduction.',tags:['Visceral Fat','GH Release','FDA-Approved Indication','Cognitive Function'],note:'1–2mg daily SubQ. FDA-approved at 2mg/day for HIV lipodystrophy.',tiers:{conservative:{dose:'1mg',freq:'Daily',timing:'Morning or before bed',notes:'Good GH stimulation and visceral fat reduction at half the FDA dose.'},normal:{dose:'2mg',freq:'Daily',timing:'Morning or before bed consistently',notes:'FDA approved clinical dose. Maximum evidence base for visceral fat and cognitive benefits.'},aggressive:{dose:'2mg tesamorelin combined with CJC/Ipa stack',freq:'Daily tesamorelin plus CJC/Ipa before bed',timing:'Tesamorelin morning, CJC/Ipa before bed',notes:'Combined GHRH protocol for maximum GH elevation via multiple mechanisms. Advanced protocol only.'}},bac:0.333},
+'Follistatin':{col:'var(--red2)',cls:'tr',freq:'Every other day during cycle',dose:'50–100mcg per dose',route:'SubQ or IM injection',cycle:'10–30 day cycles only',onset:'Muscle fullness within 2–3 weeks',timing:'Post-workout preferred',about:'Follistatin inhibits myostatin — the protein limiting muscle growth. By blocking myostatin it theoretically removes the natural ceiling on muscular development. Highly experimental with limited safety data.',tags:['Myostatin Inhibitor','Muscle Growth','Experimental'],note:'50–100mcg every other day for short cycles only. Limited human safety data. Approach with significant caution.',tiers:{conservative:{dose:'50mcg',freq:'Every other day for 10 days',timing:'Post-workout',notes:'Shortest possible cycle at minimum dose. This is the most cautious approach available.'},normal:{dose:'75mcg',freq:'Every other day for 20 days',timing:'Post-workout',notes:'Middle-range protocol from community experience. Monitor for any unusual tissue changes.'},aggressive:{dose:'100mcg',freq:'Daily for 30 days',timing:'Post-workout',notes:'Maximum dose and duration. Very limited safety data at this level. Experimental use only.'}},bac:0.333},
+'IGF-1 LR3':{col:'var(--red2)',cls:'tr',freq:'Daily during cycle',dose:'20–100mcg per dose',route:'SubQ injection',cycle:'4–6 week cycles maximum',onset:'Muscle volume and recovery in 2–3 weeks',timing:'Post-workout within 30 minutes',about:'IGF-1 LR3 is a modified IGF-1 with extended half-life of approximately 20–30 hours. Promotes muscle cell proliferation, satellite cell activation, and improved nutrient partitioning. Significant anabolic potential with corresponding risk profile.',tags:['Muscle Growth','Anabolic','Satellite Cell Activation','Nutrient Partitioning'],note:'20–100mcg post-workout daily. Short 4–6 week cycles due to receptor desensitization. Not for anyone with cancer history.',tiers:{conservative:{dose:'20–40mcg',freq:'5x/week post-workout',timing:'Within 30 min post-workout',notes:'Lower anabolic stimulus with reduced side effect risk. Good entry point for the compound.'},normal:{dose:'50–75mcg',freq:'Daily post-workout',timing:'Within 30 min post-workout',notes:'Standard dose range for meaningful anabolic effects. Most experienced users operate here.'},aggressive:{dose:'80–100mcg',freq:'Daily post-workout',timing:'Immediately post-workout',notes:'Maximum dose range. Highest anabolic stimulus. Significant side effect risk. Short cycles mandatory.'}},bac:0.333},
+'LL-37':{col:'var(--blue2)',cls:'tb_',freq:'Daily or every other day',dose:'1–2mg per dose',route:'SubQ injection or topical',cycle:'4–8 weeks',onset:'Wound healing in 1–2 weeks',timing:'Consistent timing',about:'LL-37 is a human cathelicidin antimicrobial peptide with broad antimicrobial activity against bacteria, viruses, and fungi. Has immunomodulatory properties and wound healing acceleration.',tags:['Antimicrobial','Immune Modulation','Wound Healing','Innate Immunity'],note:'Topical for wound and skin applications. SubQ for systemic immune modulation.',tiers:{conservative:{dose:'500mcg–1mg',freq:'Every other day',timing:'Morning',notes:'Good antimicrobial and immune support at lower dose.'},normal:{dose:'1–2mg',freq:'Daily',timing:'Morning',notes:'Standard protocol for systemic immune modulation or wound healing support.'},aggressive:{dose:'2mg',freq:'Daily',timing:'Morning',notes:'Maximum systemic immune activation. Limited long-term safety data at this frequency.'}},bac:0.333},
+'Dihexa':{col:'var(--white)',cls:'tw',freq:'1–3x/week',dose:'10–30mg per dose',route:'Transdermal or oral',cycle:'4–8 weeks on, 4 weeks off',onset:'Cognitive effects within 1–2 weeks',timing:'Morning',about:'Dihexa enhances synaptogenesis — formation of new synaptic connections. One of the most potent cognitive-enhancing compounds studied. Primarily transdermal. Very limited human safety data — highly experimental.',tags:['Cognitive Enhancement','Synaptogenesis','Experimental','Neuroprotection'],note:'10–30mg transdermally applied to inner forearm. Extremely potent — start at lowest dose.',tiers:{conservative:{dose:'10mg',freq:'Once weekly',timing:'Morning',notes:'Minimum effective dose. One application per week reduces accumulation risk given limited safety data.'},normal:{dose:'20mg',freq:'2x/week',timing:'Morning',notes:'Standard community protocol. Transdermal application to vascularized area like inner forearm.'},aggressive:{dose:'30mg',freq:'3x/week',timing:'Morning',notes:'High end. Very limited long-term data. Monitor cognitive effects closely.'}},bac:null,transdermal:true},
+'Humanin':{col:'var(--white)',cls:'tw',freq:'3x/week',dose:'2–4mg per dose',route:'SubQ injection',cycle:'8–12 weeks',onset:'Variable — neuroprotection is long-term',timing:'Consistent spacing throughout week',about:'Humanin is a mitochondria-derived peptide with cytoprotective properties — protects neurons, heart cells, and metabolic tissues from apoptosis triggered by stress. Being studied for Alzheimer prevention, cardiovascular protection, and longevity.',tags:['Neuroprotection','Longevity','Cardioprotective','Mitochondrial'],note:'2–4mg SubQ 3x/week. Mitokine family alongside MOTS-c.',tiers:{conservative:{dose:'2mg',freq:'2x/week',timing:'Any time',notes:'Good neuroprotective and cardioprotective coverage at lower dose.'},normal:{dose:'4mg',freq:'3x/week Mon/Wed/Fri',timing:'Morning',notes:'Standard protocol from available literature.'},aggressive:{dose:'4mg',freq:'Daily',timing:'Morning',notes:'Daily administration for maximum cytoprotective coverage. Limited long-term daily data.'}},bac:0.333},
+'VIP':{col:'var(--blue2)',cls:'tb_',freq:'Daily or as directed by physician',dose:'25–50mcg per dose',route:'Intranasal',cycle:'Physician-supervised 4–12 weeks',onset:'Variable by condition',timing:'Following physician protocol',about:'VIP (Vasoactive Intestinal Peptide) is a neuropeptide with anti-inflammatory, immune modulating, and vasodilatory effects. Used in Shoemaker Protocol for CIRS. Requires physician oversight.',tags:['Anti-Inflammatory','CIRS','Pulmonary','Immune Modulation','Physician-Supervised'],note:'Used under physician supervision in CIRS treatment protocols. Intranasal delivery.',tiers:{conservative:{dose:'25mcg',freq:'Daily per physician',timing:'Per protocol',notes:'Entry dose in physician-supervised CIRS protocols.'},normal:{dose:'50mcg',freq:'Daily per physician',timing:'Per protocol',notes:'Standard Shoemaker Protocol dose. Requires proper diagnosis.'},aggressive:{dose:'Per physician escalation',freq:'Physician directed',timing:'Per protocol',notes:'Physician supervised only — do not self-escalate this compound.'}},bac:null,intranasal:true,physician:true},
+'SS-31':{col:'var(--white)',cls:'tw',freq:'Daily during use',dose:'4–8mg per dose',route:'SubQ injection',cycle:'4–8 weeks',onset:'Energy and exercise tolerance in 2–3 weeks',timing:'Morning before activity',about:'SS-31 (Elamipretide) is a mitochondria-targeting tetrapeptide. Reduces oxidative stress, improves ATP production, and shows remarkable results in heart failure research. FDA approved for Barth syndrome in 2025.',tags:['Mitochondrial','Heart Failure','FDA-Approved Indication','Oxidative Stress'],note:'Highly experimental for non-clinical use outside its Barth syndrome indication.',tiers:{conservative:{dose:'4mg',freq:'Every other day',timing:'Morning',notes:'Gentle mitochondrial support. Good for general energy and oxidative stress reduction.'},normal:{dose:'4–8mg',freq:'Daily',timing:'Morning before activity',notes:'Standard protocol from available literature. Meaningful mitochondrial improvement and energy.'},aggressive:{dose:'8mg',freq:'Daily',timing:'Morning',notes:'Maximum home-use dose. Most clinical data is from IV — SubQ is extrapolated from research.'}},bac:0.333}
+};
+
+const NAMES = Object.keys(PEP);
+
+function getBac(n, mg){
+  const p=PEP[n];if(!p)return{ml:2,conc:null};
+  if(p.intranasal)return{ml:5,conc:Math.round(mg*1000/5)+'mcg/ml',note:'Use nasal spray applicator'};
+  if(p.transdermal)return{ml:null,conc:null,note:'Transdermal — no BAC water'};
+  const b=p.bac||0.333;
+  const raw=mg*b;
+  const opts=[0.5,1,1.5,2,2.5,3,4,5,6,8,10,15,20];
+  const ml=opts.reduce((a,c)=>Math.abs(c-raw)<Math.abs(a-raw)?c:a);
+  const conc=Math.round(mg*1000/ml);
+  return{ml,conc:conc.toLocaleString()+'mcg/ml'};
+}
+
+function getDoseRows(n,mg){
+  const p=PEP[n];if(!p||p.intranasal||p.transdermal)return'';
+  const b=getBac(n,mg);if(!b.ml)return'';
+  const conc=mg*1000/b.ml;
+  const total=mg*1000;
+  const ds=[{mcg:50,l:'50mcg'},{mcg:100,l:'100mcg'},{mcg:200,l:'200mcg'},{mcg:250,l:'250mcg'},{mcg:500,l:'500mcg'},{mcg:1000,l:'1mg'},{mcg:2000,l:'2mg'},{mcg:2500,l:'2.5mg'},{mcg:5000,l:'5mg'},{mcg:10000,l:'10mg'}];
+  let r='';
+  ds.forEach(d=>{
+    const u=d.mcg/conc*100;
+    const inj=Math.floor(total/d.mcg);
+    if(u<=100&&u>=0.4)r+=`<tr><td>${d.l}</td><td class="hr">${u.toFixed(1)} units</td><td>${(d.mcg/conc).toFixed(4)}ml</td><td>${inj}</td></tr>`;
+  });
+  return r;
+}
+
+function makeDoseSec(n,mg){
+  const rows=getDoseRows(n,mg);
+  if(!rows)return'';
+  const b=getBac(n,mg);
+  return`<div class="sh"><span>Dose Reference — ${mg}mg Vial · ${b.ml}ml BAC · ${b.conc}</span></div><div class="tw_"><table class="tbl"><tr><th>Dose</th><th>Units (0.3ml syringe)</th><th>Volume ml</th><th>Doses/Vial</th></tr>${rows}</table></div>`;
+}
+
+// NAV
+let hist=[];
+function go(id,title){
+  const cur=document.querySelector('.pn.on');
+  const cid=cur?cur.id.replace('pn-',''):null;
+  if(cid&&cid!==id)hist.push({id:cid,title:document.getElementById('tbt').textContent});
+  document.querySelectorAll('.pn').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));
+  const pn=document.getElementById('pn-'+id);if(pn)pn.classList.add('on');
+  const ni=document.getElementById('n-'+id);if(ni)ni.classList.add('on');
+  document.getElementById('tbt').textContent=title.toUpperCase();
+  document.getElementById('bk').className=hist.length?'show':'';
+  closeSB();window.scrollTo(0,0);
+}
+function goBack(){
+  if(!hist.length)return;
+  const p=hist.pop();
+  document.querySelectorAll('.pn').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));
+  const pn=document.getElementById('pn-'+p.id);if(pn)pn.classList.add('on');
+  const ni=document.getElementById('n-'+p.id);if(ni)ni.classList.add('on');
+  document.getElementById('tbt').textContent=p.title;
+  document.getElementById('bk').className=hist.length?'show':'';
+  window.scrollTo(0,0);
+}
+function toggleSB(){document.getElementById('sb').classList.toggle('on');document.getElementById('ov').classList.toggle('on')}
+function closeSB(){document.getElementById('sb').classList.remove('on');document.getElementById('ov').classList.remove('on')}
+
+// LIBRARY
+function buildLib(){
+  const pills=document.getElementById('lib-pills');
+  const detail=document.getElementById('lib-detail');
+  const qj=document.getElementById('qj');
+  pills.innerHTML='';detail.innerHTML='';qj.innerHTML='';
+  NAMES.forEach((name,i)=>{
+    const p=PEP[name];
+    const pill=document.createElement('button');
+    pill.className='pp'+(i===0?' on':'');
+    pill.textContent=name;
+    pill.onclick=()=>{
+      document.querySelectorAll('.pp').forEach(x=>x.classList.remove('on'));
+      document.querySelectorAll('.pd').forEach(x=>x.classList.remove('on'));
+      pill.classList.add('on');
+      const d=document.getElementById('pd'+i);if(d)d.classList.add('on');
+    };
+    pills.appendChild(pill);
+    // sidebar quick jump
+    const qn=document.createElement('div');
+    qn.className='ni';qn.style.paddingLeft='20px';qn.style.fontSize='10px';
+    qn.innerHTML=`<span class="ic" style="width:7px;height:7px;border-radius:50%;background:${p.col};flex-shrink:0;font-size:0"></span>${name}`;
+    qn.onclick=()=>{go('lib','Peptide Library');setTimeout(()=>{document.querySelectorAll('.pp').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.pd').forEach(x=>x.classList.remove('on'));pill.classList.add('on');const d=document.getElementById('pd'+i);if(d)d.classList.add('on');},60)};
+    qj.appendChild(qn);
+    // detail
+    const div=document.createElement('div');
+    div.className='pd'+(i===0?' on':'');
+    div.id='pd'+i;
+    const bacTbl=[5,10,15,20,30,50,100].map(s=>{const b=getBac(name,s);return`<tr><td>${s}mg</td><td class="hr">${b.ml!=null?b.ml+'ml':'N/A'}</td><td class="hb">${b.conc||'—'}</td><td style="font-size:10px;color:var(--t3)">${b.note||''}</td></tr>`;}).join('');
+    const tierHTML=p.tiers?`
+      <div class="sh"><span>Dosing Tiers — Conservative / Normal / Aggressive</span></div>
+      <div class="tiers">
+        <div class="tier t-cons">
+          <div class="tier-lbl">🟦 Conservative</div>
+          <div class="tier-dose">${p.tiers.conservative.dose}</div>
+          <div class="tier-freq">${p.tiers.conservative.freq}</div>
+          <div class="tier-time">🕐 ${p.tiers.conservative.timing}</div>
+          <div class="tier-note">${p.tiers.conservative.notes}</div>
+        </div>
+        <div class="tier t-norm">
+          <div class="tier-lbl">⬜ Normal</div>
+          <div class="tier-dose">${p.tiers.normal.dose}</div>
+          <div class="tier-freq">${p.tiers.normal.freq}</div>
+          <div class="tier-time">🕐 ${p.tiers.normal.timing}</div>
+          <div class="tier-note">${p.tiers.normal.notes}</div>
+        </div>
+        <div class="tier t-agg">
+          <div class="tier-lbl">🟥 Aggressive</div>
+          <div class="tier-dose">${p.tiers.aggressive.dose}</div>
+          <div class="tier-freq">${p.tiers.aggressive.freq}</div>
+          <div class="tier-time">🕐 ${p.tiers.aggressive.timing}</div>
+          <div class="tier-note">${p.tiers.aggressive.notes}</div>
+        </div>
+      </div>`:'';
+    div.innerHTML=`
+      <div class="hero">
+        <div class="pname" style="color:${p.col}">${name}</div>
+        <div class="paka">Research Use Only</div>
+        <div class="ptags">${p.tags.map(t=>`<span class="tag ${p.cls}">${t}</span>`).join('')}${p.intranasal?'<span class="tag tw">Intranasal Only</span>':''}${p.physician?'<span class="tag ty">Physician Supervised</span>':''}</div>
+        <div class="pabout">${p.about}</div>
+      </div>
+      <div class="ig">
+        <div class="ib"><div class="ibl">Frequency</div><div class="ibv" style="color:${p.col}">${p.freq}</div></div>
+        <div class="ib"><div class="ibl">Dose</div><div class="ibv">${p.dose}</div></div>
+        <div class="ib"><div class="ibl">Route</div><div class="ibv">${p.route}</div></div>
+        <div class="ib"><div class="ibl">Cycle</div><div class="ibv">${p.cycle}</div></div>
+        <div class="ib"><div class="ibl">Onset</div><div class="ibv">${p.onset}</div></div>
+        <div class="ib"><div class="ibl">Timing</div><div class="ibv">${p.timing}</div></div>
+      </div>
+      <div class="card"><div class="ch"><div class="ct_">⭐ Recommended Dose</div></div><div style="font-size:11.5px;color:var(--t2);line-height:1.8">${p.note}</div></div>
+      ${p.intranasal?'<div class="al ab"><i>👃</i><div>Intranasal spray only — no injection. Reconstitute into a nasal spray applicator bottle with BAC water or sterile saline.</div></div>':''}
+      ${p.transdermal?'<div class="al ab"><i>🖐</i><div>Transdermal — apply directly to skin. No BAC water or syringe needed.</div></div>':''}
+      ${p.physician?'<div class="al ar"><i>⚕️</i><div>Physician supervision recommended. Proper diagnostic workup required before use.</div></div>':''}
+      ${tierHTML}
+      <div class="sh"><span>BAC Water — All Vial Sizes</span></div>
+      <div class="tw_"><table class="tbl"><tr><th>Vial Size</th><th>BAC Water</th><th>Concentration</th><th>Notes</th></tr>${bacTbl}</table></div>
+      ${[5,10,15,20,30,50,100].map(s=>makeDoseSec(name,s)).join('')}
+    `;
+    detail.appendChild(div);
+  });
+}
+
+// CALC
+function buildCalc(){
+  const sel=document.getElementById('cp');
+  NAMES.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});
+}
+function calcUpdate(){
+  const n=document.getElementById('cp').value;
+  const mg=parseInt(document.getElementById('cs').value);
+  const p=PEP[n];if(!p)return;
+  const b=getBac(n,mg);
+  const rows=getDoseRows(n,mg);
+  const out=document.getElementById('calc-out');
+  if(!b.ml||p.transdermal){out.innerHTML=`<div class="al ab"><i>ℹ</i><div>${p.transdermal?'Transdermal — applied to skin. No BAC water or syringe required.':b.note||'Special administration — see peptide notes.'}</div></div>`;return}
+  out.innerHTML=`
+    <div class="g3" style="margin-bottom:13px">
+      <div class="rbox"><div class="rnum">${b.ml}ml</div><div class="rlbl">BAC Water to Add</div></div>
+      <div class="rbox"><div class="rnum" style="background:linear-gradient(135deg,var(--blue),var(--white));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${b.conc||'—'}</div><div class="rlbl">Concentration</div></div>
+      <div class="rbox"><div class="rnum" style="background:linear-gradient(135deg,var(--white),var(--red));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${mg}mg</div><div class="rlbl">Vial Size</div></div>
+    </div>
+    ${p.intranasal?'<div class="al ab"><i>👃</i><div>Intranasal only — use nasal spray applicator. '+( b.note||'' )+'</div></div>':''}
+    ${rows?`<div class="tw_"><table class="tbl"><tr><th>Dose</th><th>Units (0.3ml syringe)</th><th>Volume ml</th><th>Doses/Vial</th></tr>${rows}</table></div><div class="al ag" style="margin-top:11px"><i>📋</i><div><strong>Recommended dose:</strong> ${p.note}</div></div>`:'<div class="al ab"><i>ℹ</i><div>'+p.note+'</div></div>'}
+    ${p.tiers?`<div class="sh"><span>Dosing Tiers</span></div><div class="tiers"><div class="tier t-cons"><div class="tier-lbl">🟦 Conservative</div><div class="tier-dose">${p.tiers.conservative.dose}</div><div class="tier-freq">${p.tiers.conservative.freq}</div><div class="tier-time">🕐 ${p.tiers.conservative.timing}</div><div class="tier-note">${p.tiers.conservative.notes}</div></div><div class="tier t-norm"><div class="tier-lbl">⬜ Normal</div><div class="tier-dose">${p.tiers.normal.dose}</div><div class="tier-freq">${p.tiers.normal.freq}</div><div class="tier-time">🕐 ${p.tiers.normal.timing}</div><div class="tier-note">${p.tiers.normal.notes}</div></div><div class="tier t-agg"><div class="tier-lbl">🟥 Aggressive</div><div class="tier-dose">${p.tiers.aggressive.dose}</div><div class="tier-freq">${p.tiers.aggressive.freq}</div><div class="tier-time">🕐 ${p.tiers.aggressive.timing}</div><div class="tier-note">${p.tiers.aggressive.notes}</div></div></div>`:''}
+  `;
+}
+
+window.addEventListener('DOMContentLoaded',()=>{buildLib();buildCalc();calcUpdate()});
+</script>
+</body>
+</html>
